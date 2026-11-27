@@ -1,0 +1,54 @@
+---
+// The VIN row: 17 empty cells (the 17 characters from the registration certificate) and an 18th red cell with the
+// √ from the VCE logo. Decorative illustration of the service; the caption next to it carries the meaning.
+// Motion (concept §8.7): cells fill one by one (opacity + scaleY), then the √ opens with clip-path. Only under .js.
+import Icon from "./Icon.astro";
+interface Props { label: string; class?: string; }
+const { label, class: cls } = Astro.props;
+const cells = Array.from({ length: 17 }, (_, i) => i);
+---
+<div class:list={["vin-row", cls]} role="img" aria-label={label}>
+  {cells.map((i) => <span class="vin-row__cell" style={`--i:${i}`}></span>)}
+  <span class="vin-row__cell vin-row__cell--check"><Icon name="check" class="vin-row__check" /></span>
+</div>
+
+<style>
+  .vin-row {
+    display: grid; grid-template-columns: repeat(18, minmax(0, 1fr));
+    gap: 4px; height: 44px;
+  }
+  .vin-row__cell {
+    border: var(--border) solid var(--color-line-on-dark); border-radius: var(--radius-cell);
+    transform-origin: 50% 100%;
+  }
+  .vin-row__cell--check {
+    display: grid; place-items: center; border-color: var(--color-red); background: var(--color-red); color: var(--color-white);
+  }
+  .vin-row__cell--check :global(svg) { width: auto; height: 62%; }
+
+  @media (min-width: 768px) {
+    .vin-row { gap: 8px; height: 72px; }
+  }
+  @media (min-width: 1200px) {
+    .vin-row { gap: 8px; height: 88px; }
+  }
+
+  /* Motion: fill once on load. Desktop 900 ms total, phone 600 ms. Text around stays put (CLS 0). */
+  :global(.js) .vin-row__cell { animation: vin-cell 260ms var(--ease-out) both; animation-delay: calc(var(--i) * 18ms); }
+  :global(.js) .vin-row__cell--check { animation: vin-check 300ms var(--ease-out) 300ms both; }
+  @media (min-width: 768px) {
+    :global(.js) .vin-row__cell { animation-duration: 340ms; animation-delay: calc(var(--i) * 26ms); }
+    :global(.js) .vin-row__cell--check { animation-duration: 340ms; animation-delay: 560ms; }
+  }
+  @keyframes vin-cell {
+    from { opacity: 0; transform: scaleY(.3); }
+    to { opacity: 1; transform: scaleY(1); }
+  }
+  @keyframes vin-check {
+    from { clip-path: inset(100% 0 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .vin-row__cell, :global(.js) .vin-row__cell--check { animation: none; }
+  }
+</style>

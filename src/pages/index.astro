@@ -1,0 +1,253 @@
+---
+// VCE homepage — design/concept.md (veon-concept) and ux/demo-home.md. Facts only from veon/client.json.
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Header from "../components/Header.astro";
+import VinRow from "../components/VinRow.astro";
+import Icon from "../components/Icon.astro";
+import "../styles/home.css";
+import {
+  anchors, brands, callCentreHours, categories, email, mainPhone, phones, socials, storeHours, stores, viberHref,
+} from "../data/site";
+
+const title = "Автозапчастини в Дніпрі — магазин VCE, підбір за VIN";
+const description =
+  "Запчастини для авто з Кореї та Європи з 1999 року. Підбір за VIN безкоштовно, оплата при отриманні, відправка в день замовлення до 14:00.";
+
+const hoursSpec = [
+  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "18:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "09:00", closes: "17:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "09:00", closes: "15:00" },
+];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "OnlineStore",
+      name: "VCE",
+      description: "Автозапчастини для авто з Кореї та Європи. Дніпро, доставка по Україні.",
+      foundingDate: "1999",
+      telephone: phones.map((p) => p.tel),
+      email,
+      sameAs: socials.map((s) => s.url),
+      areaServed: "UA",
+    },
+    ...stores.map((s) => ({
+      "@type": "AutoPartsStore",
+      name: `VCE, ${s.street}`,
+      telephone: mainPhone.tel,
+      address: { "@type": "PostalAddress", streetAddress: s.streetAddress, addressLocality: "Дніпро", addressCountry: "UA" },
+      openingHoursSpecification: hoursSpec,
+    })),
+  ],
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <Header slot="header" />
+
+  <!-- 1. First screen: what, for which cars, where; VIN row; trust; call and Viber (R-UX-01) -->
+  <Section id="top" rec="R-UX-01,R-SEO-03" class="hero on-dark">
+    <div class="container hero__grid">
+      <h1 class="hero__title">Автозапчастини в Дніпрі для авто з Кореї та Європи — підберемо за VIN</h1>
+
+      <figure class="hero__vin">
+        <VinRow label="17 знаків VIN-коду і червона позначка перевірки" />
+        <figcaption class="hero__vin-caption">17 знаків з техпаспорта — менеджер підбере деталь і безкоштовно перевірить сумісність.</figcaption>
+      </figure>
+
+      <p class="hero__trust">З 1999 року. Три магазини в Дніпрі. Оплата при отриманні, відправка в день замовлення до 14:00.</p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={`tel:${mainPhone.tel}`} data-rec="R-UX-01"><Icon name="phone" />Подзвонити {mainPhone.label}</a>
+        <a class="btn btn--outline" href={viberHref} data-rec="R-UX-01"><Icon name="viber" />Надіслати VIN у Viber</a>
+        <FutureLink class="hero__future">Підібрати за авто</FutureLink>
+      </div>
+      <dl class="hero__aside hero__hours">
+        <dt>Кол-центр, щодня</dt>
+        {callCentreHours.map((h) => <dd>{h.days} {h.time}</dd>)}
+      </dl>
+    </div>
+  </Section>
+
+  <!-- 2. VIN: one rail with three stops to the red check (R-UX-03) -->
+  <Section id="vin" rec="R-UX-03,R-SEO-04" class="sec sec--vin">
+    <div class="container">
+      <div class="sec__head">
+        <h2 class="sec__title">Як замовити запчастини по VIN — безкоштовно</h2>
+        <p class="sec__lead">Не знаєте номер деталі — не страшно. Менеджер підбере її за VIN вашого авто й перевірить, чи вона сумісна.</p>
+      </div>
+
+      <div class="trail" data-reveal="rail">
+      <ol class="trail__list">
+        <li class="trail__stop">
+          <span class="trail__cell" aria-hidden="true"></span>
+          <h3 class="trail__title">Знайдіть VIN у техпаспорті</h3>
+          <p class="trail__text">17 знаків — латинські літери й цифри.</p>
+        </li>
+        <li class="trail__stop">
+          <span class="trail__cell" aria-hidden="true"></span>
+          <h3 class="trail__title">Надішліть у Viber або продиктуйте</h3>
+          <p class="trail__text">Додайте, яка деталь потрібна. Номер для дзвінка й Viber — <a class="tlink" href={`tel:${mainPhone.tel}`}>{mainPhone.label}</a>.</p>
+        </li>
+        <li class="trail__stop">
+          <span class="trail__cell" aria-hidden="true"></span>
+          <h3 class="trail__title">Менеджер підбере й перевірить</h3>
+          <p class="trail__text">Сумісність з вашим авто менеджер перевіряє безкоштовно.</p>
+        </li>
+        <li class="trail__stop trail__stop--final">
+          <span class="trail__cell trail__cell--check" aria-hidden="true"><Icon name="check" /></span>
+          <h3 class="trail__title">Деталь, яка підійде</h3>
+          <p class="trail__text">А якщо підібрана деталь не підійшла — замінимо або повернемо кошти.</p>
+          <div class="trail__actions">
+            <a class="btn btn--primary" href={viberHref}><Icon name="viber" />Надіслати VIN</a>
+            <a class="btn btn--outline" href={`tel:${mainPhone.tel}`}><Icon name="phone" />Подзвонити</a>
+          </div>
+        </li>
+      </ol>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 3. Six brands of the specialisation; all brands behind a FutureLink (R-UX-04) -->
+  <Section id="marky" rec="R-UX-04" class="sec sec--marky">
+    <div class="container marky">
+      <div class="marky__head">
+        <h2 class="sec__title sec__title--sm">Запчастини для Opel, Daewoo, Chevrolet, Skoda, Volkswagen і Renault</h2>
+        <p class="sec__lead">На цих марках спеціалізуємося понад 20 років. Назвіть модель і рік — менеджер підбере деталь по телефону або у Viber.</p>
+        <FutureLink class="marky__all">Усі марки, понад 50</FutureLink>
+      </div>
+      <ul class="marky__list">
+        {brands.map((b) => (
+          <li>
+            <FutureLink class="brand-row" note="Розділ у розробці — підберемо по телефону">
+              <span class="brand-row__name">{b}</span>
+              <Icon name="check" class="brand-row__check" />
+            </FutureLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 4. Catalogue: 200 000+ and a dense index of 10 categories -->
+  <Section id="katalog" class="sec sec--katalog">
+    <div class="container katalog">
+      <div class="katalog__fact">
+        <h2 class="sec__title katalog__title">Каталог автозапчастин: понад <span class="katalog__num">200 000</span> найменувань</h2>
+        <p class="katalog__caption">Ціну й наявність уточнить менеджер: <a class="tlink" href={`tel:${mainPhone.tel}`}>{mainPhone.label}</a>.</p>
+      </div>
+      <ul class="katalog__index">
+        {categories.map((c, i) => (
+          <li><FutureLink class="katalog__item" align={i % 2 === 1 ? "end" : "start"}>{c}</FutureLink></li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 5. Delivery, payment, returns: 14:00 is the subject -->
+  <Section id="dostavka" class="sec sec--dostavka">
+    <div class="container dostavka">
+      <h2 class="sec__title dostavka__title">Доставка по Україні, оплата й повернення</h2>
+      <div class="dostavka__fact">
+        <p class="fact" aria-hidden="true">14:00</p>
+        <p class="dostavka__claim">Замовили до 14:00 — відправимо сьогодні.</p>
+      </div>
+      <dl class="terms">
+        <div class="terms__row"><dt>Нова Пошта й Укрпошта</dt><dd>Доставка по всій Україні.</dd></div>
+        <div class="terms__row"><dt>Кур'єр по Дніпру</dt><dd>Власний кур'єр або кур'єр Нової Пошти.</dd></div>
+        <div class="terms__row"><dt>Оплата при отриманні</dt><dd>Або карткою Visa/Mastercard, Privat24, Google Pay, Apple Pay, частинами від ПриватБанку.</dd></div>
+        <div class="terms__row"><dt>Працюємо з ПДВ</dt><dd>Можлива оплата за рахунком через LiqPay.</dd></div>
+        <div class="terms__row"><dt>14 днів на обмін і повернення</dt><dd>За розрахунковим документом; заводський брак — за актом рекламації.</dd></div>
+        <div class="terms__row"><dt>Не підійшла підібрана деталь</dt><dd>Замінимо або повернемо кошти.</dd></div>
+      </dl>
+      <p class="dostavka__more">
+        <FutureLink>Оплата та доставка</FutureLink>
+        <FutureLink>Гарантія та повернення</FutureLink>
+      </p>
+    </div>
+  </Section>
+
+  <!-- 6. Three stores in Dnipro -->
+  <Section id="mahazyny" class="sec sec--mahazyny">
+    <div class="container">
+      <div class="sec__head">
+        <h2 class="sec__title">Магазини автозапчастин VCE у Дніпрі</h2>
+        <p class="sec__lead">Перед візитом зателефонуйте — перевіримо, чи є деталь у потрібному магазині.</p>
+      </div>
+      <ul class="stores">
+        {stores.map((s) => (
+          <li class="store">
+            <h3 class="store__street">{s.street}</h3>
+            <p class="store__city">м. Дніпро</p>
+            <dl class="store__hours">
+              {storeHours.map((h) => <div><dt>{h.days}</dt><dd>{h.time}</dd></div>)}
+            </dl>
+            <div class="store__actions">
+              <a class="btn btn--outline" href={s.map} target="_blank" rel="noopener noreferrer"><Icon name="pin" />Маршрут<span class="visually-hidden"> до {s.full} (Google Maps, нова вкладка)</span></a>
+              <a class="tlink store__call" href={`tel:${mainPhone.tel}`}>Подзвонити</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="stores__note">Графік вище — для магазинів. Кол-центр приймає дзвінки довше: {callCentreHours.map((h, i) => <span class="nowrap">{h.days} {h.time}{i === 0 ? ", " : "."}</span>)}</p>
+    </div>
+  </Section>
+
+  <!-- 7. Contacts: every channel, the red check closes the page -->
+  <Section id="kontakty" class="sec sec--kontakty on-dark">
+    <div class="container kontakty">
+      <div class="kontakty__head">
+        <h2 class="sec__title">Контакти</h2>
+        <p class="kontakty__lead">Не знайшли деталь? Підберемо по телефону — назвіть VIN і що потрібно.</p>
+      </div>
+      <ul class="kontakty__phones">
+        {phones.map((p) => <li><a class="kontakty__phone" href={`tel:${p.tel}`}>{p.label}</a></li>)}
+      </ul>
+      <div class="kontakty__side">
+        <a class="btn btn--primary" href={viberHref}><Icon name="viber" />Написати у Viber</a>
+        <a class="kontakty__mail tlink" href={`mailto:${email}`}><Icon name="mail" />{email}</a>
+        <div class="kontakty__hours">
+          <p>Кол-центр</p>
+          <dl>{callCentreHours.map((h) => <div><dt>{h.days}</dt><dd>{h.time}</dd></div>)}</dl>
+        </div>
+        <p class="kontakty__vat">Працюємо з ПДВ.</p>
+      </div>
+      <span class="kontakty__check" aria-hidden="true"><Icon name="check" /></span>
+    </div>
+  </Section>
+
+  <footer slot="footer" class="site-footer on-dark">
+    <div class="container site-footer__grid">
+      <a class="site-footer__logo" href="#top" aria-label="VCE Авто товари — на початок сторінки">
+        <img src="/vce-logo-dark.svg" alt="VCE Авто товари" width="843" height="254" loading="lazy" />
+      </a>
+      <nav class="site-footer__col site-footer__col--a" aria-label="Розділи сторінки, підвал">
+        <p class="site-footer__label">На сторінці</p>
+        <ul>{anchors.map((a) => <li><a class="site-footer__link" href={a.href}>{a.label}</a></li>)}</ul>
+      </nav>
+      <div class="site-footer__col site-footer__col--b">
+        <p class="site-footer__label">Розділи сайту</p>
+        <ul>
+          {["Каталог запчастин", "Оплата та доставка", "Гарантія та повернення", "Про компанію", "Кошик", "Вхід"].map((t) => (
+            <li><FutureLink class="site-footer__link">{t}</FutureLink></li>
+          ))}
+        </ul>
+      </div>
+      <div class="site-footer__col site-footer__col--c">
+        <p class="site-footer__label">Ми в соцмережах</p>
+        <ul>{socials.map((s) => <li><a class="site-footer__link" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}<span class="visually-hidden"> (нова вкладка)</span></a></li>)}</ul>
+      </div>
+      <p class="site-footer__copy">© 1999–2026 VCE. Автозапчастини для авто з Кореї та Європи, Дніпро.</p>
+    </div>
+  </footer>
+
+  <nav slot="after" class="action-bar on-dark" aria-label="Швидкий зв'язок" data-rec="R-UX-05">
+    <a class="action-bar__item action-bar__item--call" href={`tel:${mainPhone.tel}`}><Icon name="phone" />Подзвонити</a>
+    <a class="action-bar__item" href={viberHref}><Icon name="viber" />Viber</a>
+    <a class="action-bar__item" href="#vin"><Icon name="check" class="action-bar__check" />VIN</a>
+  </nav>
+</Base>
+
+<script src="../scripts/ui.ts"></script>

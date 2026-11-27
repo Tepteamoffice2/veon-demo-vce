@@ -1,0 +1,112 @@
+---
+// Sticky graphite header: logo → #top, anchors (≥1200), full phone number + Viber (R-UX-02); menu button below 1200.
+import Icon from "./Icon.astro";
+import { anchors, mainPhone, viberHref } from "../data/site";
+---
+<header class="site-header on-dark" data-rec="R-UX-02,G-R006">
+  <div class="container site-header__row">
+    <a class="site-header__logo" href="#top" aria-label="VCE Авто товари — на початок сторінки">
+      <img src="/vce-logo-dark.svg" alt="VCE Авто товари" width="843" height="254" />
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Розділи сторінки">
+      <ul class="site-nav__list">
+        {anchors.map((a) => <li><a class="site-nav__link" href={a.href}>{a.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="site-header__phone" href={`tel:${mainPhone.tel}`}>
+        <span class="site-header__number">{mainPhone.label}</span>
+        <span class="site-header__hint">кол-центр щодня</span>
+      </a>
+      <a class="btn btn--outline site-header__viber" href={viberHref}>
+        <Icon name="viber" />Viber
+      </a>
+      <a class="icon-btn site-header__icon-call" href={`tel:${mainPhone.tel}`} aria-label={`Подзвонити ${mainPhone.label}`}>
+        <Icon name="phone" />
+      </a>
+      <a class="icon-btn site-header__icon-viber" href={viberHref} aria-label="Написати у Viber">
+        <Icon name="viber" />
+      </a>
+      <button class="icon-btn site-header__menu" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Меню">
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; height: var(--header-h); }
+  .site-header__row { height: 100%; display: flex; align-items: center; gap: var(--s-3); }
+  .site-header__logo { display: inline-flex; align-items: center; min-height: var(--tap); flex: none; margin-right: auto; border-radius: var(--radius-cell); }
+  .site-header__logo img { height: 34px; width: auto; }
+
+  .site-nav__list { display: flex; gap: var(--s-3); }
+  .site-nav__link {
+    display: inline-flex; align-items: center; min-height: var(--tap);
+    font-size: var(--fs-small); font-weight: 500; text-decoration: none; color: var(--color-muted-on-dark);
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .site-nav__link:hover { color: var(--color-white); }
+
+  .site-header__actions { display: flex; align-items: center; gap: var(--s-1); flex: none; }
+  .site-header__phone { display: none; flex-direction: column; align-items: flex-end; justify-content: center; min-height: var(--tap); text-decoration: none; line-height: 1.15; padding: 2px 4px; border-radius: var(--radius-cell); }
+  .site-header__number { font-weight: 600; font-size: 1.125rem; font-variant-numeric: tabular-nums; transition: color var(--dur-ui) var(--ease-out); }
+  .site-header__phone:hover .site-header__number { color: var(--color-red-on-dark); }
+  .site-header__hint { font-size: 0.8125rem; color: var(--color-muted-on-dark); }
+  .site-header__viber { display: none; min-height: var(--tap); padding: 0 var(--s-2); font-size: var(--fs-small); }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--tap); height: var(--tap); border-radius: var(--radius);
+    border: 0; background: transparent; color: var(--color-white); cursor: pointer;
+    transition: background-color var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+  }
+  .icon-btn:hover { background: var(--color-graphite-2); }
+  .icon-btn:active { transform: scale(.96); }
+  .icon-btn :global(svg) { width: 24px; height: 24px; }
+  .site-header__icon-call { background: var(--color-red); }
+  .site-header__icon-call:hover { background: var(--color-red-deep); }
+  .site-header__menu { display: none; }
+  .site-header__menu :global(.i-close) { display: none; }
+  :global(.js) .site-header__menu { display: inline-flex; }
+  .site-header__menu[aria-expanded="true"] :global(.i-open) { display: none; }
+  .site-header__menu[aria-expanded="true"] :global(.i-close) { display: block; }
+
+  /* Below 1200 the anchors live in a drop-down panel (JS). Without JS they stay in the footer. */
+  .site-nav { display: none; }
+  @media (max-width: 1199.98px) {
+    :global(.js) .site-nav.is-open {
+      display: block; position: fixed; inset: var(--header-h) 0 auto 0;
+      background: var(--color-text); border-top: var(--border) solid var(--color-graphite-2);
+      padding: var(--s-1) var(--space) var(--s-4);
+      max-height: calc(100dvh - var(--header-h)); overflow-y: auto;
+    }
+    :global(.js) .site-nav.is-open .site-nav__list { flex-direction: column; gap: 0; width: min(100%, var(--container)); margin-inline: auto; }
+    :global(.js) .site-nav.is-open .site-nav__link {
+      width: 100%; min-height: 56px; font-family: var(--font-display); font-size: 1.375rem; font-weight: 700;
+      letter-spacing: var(--track-display); color: var(--color-white); border-bottom: var(--border) solid var(--color-graphite-2);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .site-header__phone { display: inline-flex; }
+    .site-header__viber { display: inline-flex; }
+    .site-header__icon-call, .site-header__icon-viber { display: none; }
+    .site-header__actions { gap: var(--s-2); }
+  }
+  @media (min-width: 1024px) {
+    .site-header__logo img { height: 44px; }
+  }
+  @media (min-width: 1200px) {
+    .site-header__logo { margin-right: 0; }
+    .site-nav, :global(.js) .site-nav { display: block; margin-right: auto; margin-left: var(--s-4); }
+    :global(.js) .site-header__menu { display: none; }
+  }
+  @media (max-width: 359px) {
+    .site-header__row { gap: var(--s-1); }
+    .site-header__logo img { height: 24px; }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import "../styles/home.css";
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+<Base lang="uk" title="Сторінку не знайдено | VCE" description="Такої сторінки немає. Поверніться на головну VCE або зателефонуйте (098) 169-06-06.">
+  <section class="sec on-dark nf">
+    <div class="container">
+      <h1 class="sec__title">Такої сторінки немає</h1>
+      <p class="nf__text">Поверніться на головну або зателефонуйте: підберемо деталь за VIN.</p>
+      <p class="nf__actions">
+        <a class="btn btn--primary" href="/"><Icon name="check" />На головну</a>
+        <a class="btn btn--outline" href="tel:+380981690606"><Icon name="phone" />(098) 169-06-06</a>
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 70dvh; display: grid; align-items: center; }
+  .nf__text { margin-top: var(--s-2); color: var(--color-muted-on-dark); }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+</style>
